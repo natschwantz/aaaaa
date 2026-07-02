@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Álbum Copa 2026 — Minhas Figurinhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --preto:#000; --branco:#fff;
+  --borda:#D9D9D9; --divisor:#EBEBEB; --cinza-bg:#F2F2F2; --cinza-med:#E8E8E8;
+  --texto-sec:#666;
+  --neon:#ADFF2F;
+  --radius:8px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--branco); color:var(--preto);
+  font-family:'Montserrat',sans-serif; font-size:14px;
+  padding-bottom:96px;
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important; animation:none!important} }
+
+/* ── Cabeçalho ── */
+header{
+  position:sticky; top:0; z-index:20; background:var(--preto); color:var(--branco);
+  padding:14px 16px 12px; border-radius:0 0 var(--radius) var(--radius);
+}
+header h1{margin:0; font-size:16px; font-weight:700; letter-spacing:.5px}
+header .sub{font-size:11px; color:#999; font-weight:300; margin-top:2px}
+.progresso{margin-top:10px}
+.barra{height:6px; background:#333; border-radius:99px; overflow:hidden}
+.barra i{display:block; height:100%; width:0%; background:var(--neon); border-radius:99px; transition:width .3s}
+.stats{display:flex; justify-content:space-between; margin-top:7px; font-size:11px; font-weight:500}
+.stats b{font-weight:700}
+.stats .rep b{color:var(--neon)}
+
+/* ── Ferramentas ── */
+.tools{
+  position:sticky; top:0; z-index:19; background:var(--branco);
+  padding:10px 16px 8px; border-bottom:1px dashed var(--borda);
+}
+.busca{
+  width:100%; padding:9px 12px; font-family:inherit; font-size:13px;
+  border:1px dashed var(--borda); border-radius:var(--radius); outline:none;
+}
+.busca:focus{border-color:var(--preto)}
+.filtros{display:flex; gap:6px; margin-top:8px}
+.filtro{
+  flex:1; padding:7px 0; text-align:center; font-size:11px; font-weight:600;
+  border:1px dashed var(--borda); border-radius:var(--radius);
+  background:var(--branco); color:var(--texto-sec); font-family:inherit; cursor:pointer;
+}
+.filtro.ativo{background:var(--preto); color:var(--branco); border-style:solid; border-color:var(--preto)}
+
+/* ── Times ── */
+main{padding:12px 16px}
+.legenda{font-size:10.5px; color:var(--texto-sec); font-weight:300; margin:2px 2px 12px; line-height:1.5}
+.grupo-label{
+  font-size:10px; font-weight:700; letter-spacing:1.5px; color:var(--texto-sec);
+  margin:16px 2px 6px; text-transform:uppercase;
+}
+.time{
+  border:1px dashed var(--borda); border-radius:var(--radius);
+  margin-bottom:8px; overflow:hidden; background:var(--branco);
+}
+.time-head{
+  display:flex; align-items:center; gap:10px; padding:11px 12px; cursor:pointer;
+  user-select:none; -webkit-user-select:none;
+}
+.time-head .flag{font-size:20px; line-height:1}
+.time-head .nome{flex:1; font-weight:600; font-size:13.5px}
+.time-head .cont{font-size:11px; font-weight:500; color:var(--texto-sec)}
+.time-head .cont.ok{color:var(--preto); font-weight:700}
+.time-head .seta{font-size:10px; color:var(--texto-sec); transition:transform .2s}
+.time.aberto .seta{transform:rotate(180deg)}
+.time-barra{height:3px; background:var(--divisor)}
+.time-barra i{display:block; height:100%; width:0%; background:var(--preto); transition:width .3s}
+.time.completo .time-barra i{background:var(--neon)}
+.chips{
+  display:none; padding:12px; gap:8px;
+  grid-template-columns:repeat(auto-fill,minmax(52px,1fr));
+}
+.time.aberto .chips{display:grid}
+
+/* ── Chip = espaço da figurinha no álbum ── */
+.chip{
+  position:relative; aspect-ratio:3/4; border-radius:6px;
+  border:1.5px dashed var(--borda); background:var(--branco);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:inherit; cursor:pointer; padding:0;
+  transition:background .12s,border-color .12s;
+}
+.chip .num{font-size:15px; font-weight:600; color:#bbb}
+.chip .tag{font-size:7.5px; font-weight:500; color:#ccc; letter-spacing:.3px; margin-top:2px}
+.chip.tenho{border:1.5px solid var(--preto); background:var(--preto)}
+.chip.tenho .num{color:var(--branco)}
+.chip.tenho .tag{color:#888}
+.chip.repetida{border:1.5px solid var(--preto); background:var(--neon)}
+.chip.repetida .num{color:var(--preto)}
+.chip.repetida .tag{color:var(--texto-sec)}
+.chip .badge{
+  position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 4px;
+  border-radius:99px; background:var(--preto); color:var(--neon);
+  font-size:9.5px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.chip:active{transform:scale(.94)}
+
+.vazio{
+  text-align:center; color:var(--texto-sec); font-size:12.5px; font-weight:300;
+  padding:40px 20px; line-height:1.6;
+}
+
+/* ── Barra de exportação ── */
+.export-bar{
+  position:fixed; bottom:0; left:0; right:0; z-index:25;
+  background:var(--branco); border-top:1px dashed var(--borda);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  display:flex; gap:8px;
+}
+.export-bar button{
+  flex:1; padding:12px 4px; font-family:inherit; font-size:11.5px; font-weight:700;
+  border-radius:var(--radius); cursor:pointer; letter-spacing:.3px;
+}
+.btn-falta{background:var(--branco); color:var(--preto); border:1.5px solid var(--preto)}
+.btn-rep{background:var(--preto); color:var(--neon); border:1.5px solid var(--preto)}
+
+/* ── Modal ── */
+.modal-bg{
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:30;
+  align-items:flex-end;
+}
+.modal-bg.aberto{display:flex}
+.modal{
+  background:var(--branco); width:100%; border-radius:16px 16px 0 0;
+  padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  max-height:80vh; display:flex; flex-direction:column;
+}
+.modal h2{margin:0 0 2px; font-size:15px; font-weight:700}
+.modal .msub{font-size:11px; color:var(--texto-sec); font-weight:300; margin-bottom:10px}
+.modal textarea{
+  width:100%; flex:1; min-height:160px; max-height:38vh; resize:none;
+  border:1px dashed var(--borda); border-radius:var(--radius);
+  font-family:inherit; font-size:12px; padding:10px; line-height:1.6; outline:none;
+}
+.modal .acoes{display:flex; gap:8px; margin-top:12px}
+.modal .acoes button{
+  flex:1; padding:12px; font-family:inherit; font-size:12px; font-weight:700;
+  border-radius:var(--radius); cursor:pointer;
+}
+.btn-copiar{background:var(--preto); color:var(--branco); border:1.5px solid var(--preto)}
+.btn-zap{background:var(--branco); color:var(--preto); border:1.5px solid var(--preto)}
+.btn-fechar{background:var(--branco); color:var(--texto-sec); border:1px dashed var(--borda)}
+
+/* ── Toast ── */
+.toast{
+  position:fixed; left:50%; bottom:100px; transform:translateX(-50%) translateY(20px);
+  background:var(--preto); color:var(--branco); font-size:12px; font-weight:600;
+  padding:10px 18px; border-radius:99px; opacity:0; pointer-events:none;
+  transition:opacity .25s, transform .25s; z-index:40; white-space:nowrap;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+.reset{
+  display:block; margin:24px auto 8px; background:none; border:none;
+  font-family:inherit; font-size:11px; color:var(--texto-sec);
+  text-decoration:underline; cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ÁLBUM COPA 2026</h1>
+  <div class="sub">979 figurinhas · 48 seleções + especiais FWC</div>
+  <div class="progresso">
+    <div class="barra"><i id="barraGeral"></i></div>
+    <div class="stats">
+      <span>Tenho <b id="stTenho">0</b></span>
+      <span>Faltam <b id="stFalta">979</b></span>
+      <span class="rep">Repetidas <b id="stRep">0</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="tools">
+  <input class="busca" id="busca" type="search" placeholder="Buscar seleção…">
+  <div class="filtros">
+    <button class="filtro ativo" data-f="todas">Todas</button>
+    <button class="filtro" data-f="faltam">Só faltam</button>
+    <button class="filtro" data-f="repetidas">Só repetidas</button>
+  </div>
+</div>
+
+<main>
+  <p class="legenda">
+    Toque na figurinha pra marcar (+1) · toque e segure pra tirar (−1).<br>
+    Pontilhada = falta · preta = tenho · verde = repetida (o ×N mostra as sobras).<br>
+    Nº 1 é o escudo · nº 13 é a foto do time (só nos pacotinhos do McDonald's).
+  </p>
+  <div id="lista"></div>
+  <div class="vazio" id="vazio" style="display:none">Nada por aqui com esse filtro 🎉</div>
+  <button class="reset" id="btnReset">Zerar tudo e recomeçar</button>
+</main>
+
+<div class="export-bar">
+  <button class="btn-falta" id="btnFalta">📋 Faltam (<span id="btnFaltaN">979</span>)</button>
+  <button class="btn-rep" id="btnRep">🔁 Repetidas (<span id="btnRepN">0</span>)</button>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitulo"></h2>
+    <div class="msub">Lista pronta pra colar no WhatsApp e trocar.</div>
+    <textarea id="modalTexto" readonly></textarea>
+    <div class="acoes">
+      <button class="btn-copiar" id="btnCopiar">Copiar</button>
+      <button class="btn-zap" id="btnZap">WhatsApp</button>
+      <button class="btn-fechar" id="btnFechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GRUPOS = [
+ ["A",[["África do Sul","RSA","🇿🇦"],["Coreia do Sul","KOR","🇰🇷"],["México","MEX","🇲🇽"],["República Tcheca","CZE","🇨🇿"]]],
+ ["B",[["Bósnia e Herzegovina","BIH","🇧🇦"],["Canadá","CAN","🇨🇦"],["Catar","QAT","🇶🇦"],["Suíça","SUI","🇨🇭"]]],
+ ["C",[["Brasil","BRA","🇧🇷"],["Escócia","SCO","🏴󠁧󠁢󠁳󠁣󠁴󠁿"],["Haiti","HAI","🇭🇹"],["Marrocos","MAR","🇲🇦"]]],
+ ["D",[["Austrália","AUS","🇦🇺"],["Estados Unidos","USA","🇺🇸"],["Paraguai","PAR","🇵🇾"],["Turquia","TUR","🇹🇷"]]],
+ ["E",[["Alemanha","GER","🇩🇪"],["Costa do Marfim","CIV","🇨🇮"],["Curaçao","CUW","🇨🇼"],["Equador","ECU","🇪🇨"]]],
+ ["F",[["Holanda","NED","🇳🇱"],["Japão","JPN","🇯🇵"],["Suécia","SWE","🇸🇪"],["Tunísia","TUN","🇹🇳"]]],
+ ["G",[["Bélgica","BEL","🇧🇪"],["Egito","EGY","🇪🇬"],["Irã","IRN","🇮🇷"],["Nova Zelândia","NZL","🇳🇿"]]],
+ ["H",[["Arábia Saudita","KSA","🇸🇦"],["Cabo Verde","CPV","🇨🇻"],["Espanha","ESP","🇪🇸"],["Uruguai","URU","🇺🇾"]]],
+ ["I",[["França","FRA","🇫🇷"],["Iraque","IRQ","🇮🇶"],["Noruega","NOR","🇳🇴"],["Senegal","SEN","🇸🇳"]]],
+ ["J",[["Argélia","ALG","🇩🇿"],["Argentina","ARG","🇦🇷"],["Áustria","AUT","🇦🇹"],["Jordânia","JOR","🇯🇴"]]],
+ ["K",[["Colômbia","COL","🇨🇴"],["Portugal","POR","🇵🇹"],["RD Congo","COD","🇨🇩"],["Uzbequistão","UZB","🇺🇿"]]],
+ ["L",[["Croácia","CRO","🇭🇷"],["Gana","GHA","🇬🇭"],["Inglaterra","ENG","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],["Panamá","PAN","🇵🇦"]]],
+];
+const TIMES = [];
+GRUPOS.forEach(([g, ts]) => ts.forEach(([nome, cod, flag]) => TIMES.push({g, nome, cod, flag, n:20})));
+TIMES.push({g:"★", nome:"Especiais FWC", cod:"FWC", flag:"⚽", n:19});
+const TOTAL = 979;
+
+// ── Estado + persistência (window.storage → localStorage → memória) ──
+let estado = {};   // { "BRA-1": 2, ... }
+let mem = {};
+const KEY = "album_copa_2026";
+
+async function carregar(){
+  if (window.storage) {
+    try { const r = await window.storage.get(KEY); if (r && r.value) return JSON.parse(r.value); } catch(e){}
+    return {};
+  }
+  try { const v = localStorage.getItem(KEY); if (v) return JSON.parse(v); } catch(e){}
+  return {...mem};
+}
+let salvarTimer = null;
+function salvar(){
+  clearTimeout(salvarTimer);
+  salvarTimer = setTimeout(async () => {
+    mem = {...estado};
+    const json = JSON.stringify(estado);
+    if (window.storage) { try { await window.storage.set(KEY, json); return; } catch(e){} }
+    try { localStorage.setItem(KEY, json); } catch(e){}
+  }, 300);
+}
+
+const qtd = code => estado[code] || 0;
+
+// ── Render ──
+const lista = document.getElementById("lista");
+let filtro = "todas", buscaTxt = "";
+
+function render(){
+  lista.innerHTML = "";
+  let grupoAtual = null;
+  let visiveis = 0;
+  TIMES.forEach((t, idx) => {
+    if (buscaTxt && !t.nome.toLowerCase().includes(buscaTxt)) return;
+    const codes = Array.from({length:t.n}, (_,i)=>`${t.cod}-${i+1}`);
+    const tenho = codes.filter(c=>qtd(c)>=1).length;
+    const reps  = codes.reduce((s,c)=>s+Math.max(0,qtd(c)-1),0);
+    if (filtro==="faltam" && tenho===t.n) return;
+    if (filtro==="repetidas" && reps===0) return;
+    visiveis++;
+    if (t.g !== grupoAtual && !buscaTxt){
+      grupoAtual = t.g;
+      const gl = document.createElement("div");
+      gl.className = "grupo-label";
+      gl.textContent = t.g==="★" ? "Figurinhas especiais" : "Grupo "+t.g;
+      lista.appendChild(gl);
+    }
+    const div = document.createElement("div");
+    div.className = "time" + (abertos.has(t.cod)?" aberto":"") + (tenho===t.n?" completo":"");
+    div.innerHTML = `
+      <div class="time-head" data-cod="${t.cod}">
+        <span class="flag">${t.flag}</span>
+        <span class="nome">${t.nome}</span>
+        <span class="cont ${tenho===t.n?"ok":""}">${tenho===t.n?"✓ completo":tenho+"/"+t.n}${reps?` · <b style="color:#000">${reps} rep</b>`:""}</span>
+        <span class="seta">▼</span>
+      </div>
+      <div class="time-barra"><i style="width:${Math.round(tenho/t.n*100)}%"></i></div>
+      <div class="chips"></div>`;
+    const chips = div.querySelector(".chips");
+    codes.forEach((c,i)=>{
+      const q = qtd(c);
+      if (filtro==="faltam" && q>=1) return;
+      if (filtro==="repetidas" && q<2) return;
+      const b = document.createElement("button");
+      b.className = "chip" + (q>1?" repetida":q===1?" tenho":"");
+      b.dataset.code = c;
+      const n = i+1;
+      const tag = t.cod!=="FWC" && n===1 ? "escudo" : t.cod!=="FWC" && n===13 ? "time" : "";
+      b.innerHTML = `<span class="num">${t.cod==="FWC"?"FWC "+n:n}</span>${tag?`<span class="tag">${tag}</span>`:""}${q>1?`<span class="badge">×${q-1}</span>`:""}`;
+      if (t.cod==="FWC") b.querySelector(".num").style.fontSize="10.5px";
+      chips.appendChild(b);
+    });
+    lista.appendChild(div);
+  });
+  document.getElementById("vazio").style.display = visiveis? "none":"block";
+  atualizarStats();
+}
+
+function atualizarStats(){
+  let tenho=0, reps=0;
+  TIMES.forEach(t=>{
+    for(let i=1;i<=t.n;i++){
+      const q = qtd(`${t.cod}-${i}`);
+      if(q>=1) tenho++;
+      if(q>1) reps += q-1;
+    }
+  });
+  const falta = TOTAL - tenho;
+  document.getElementById("stTenho").textContent = tenho;
+  document.getElementById("stFalta").textContent = falta;
+  document.getElementById("stRep").textContent = reps;
+  document.getElementById("btnFaltaN").textContent = falta;
+  document.getElementById("btnRepN").textContent = reps;
+  document.getElementById("barraGeral").style.width = (tenho/TOTAL*100).toFixed(1)+"%";
+}
+
+// ── Interações ──
+const abertos = new Set(["BRA"]);
+let pressTimer = null, longPressed = false;
+
+lista.addEventListener("click", e=>{
+  const head = e.target.closest(".time-head");
+  if (head){
+    const cod = head.dataset.cod;
+    abertos.has(cod) ? abertos.delete(cod) : abertos.add(cod);
+    render(); return;
+  }
+  const chip = e.target.closest(".chip");
+  if (chip){
+    if (longPressed){ longPressed=false; return; }
+    mudar(chip.dataset.code, +1);
+  }
+});
+lista.addEventListener("pointerdown", e=>{
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  longPressed = false;
+  pressTimer = setTimeout(()=>{
+    longPressed = true;
+    mudar(chip.dataset.code, -1);
+    if (navigator.vibrate) navigator.vibrate(15);
+  }, 450);
+});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>
+  lista.addEventListener(ev, ()=>clearTimeout(pressTimer)));
+lista.addEventListener("contextmenu", e=>{ if(e.target.closest(".chip")) e.preventDefault(); });
+
+function mudar(code, delta){
+  const novo = Math.max(0, qtd(code)+delta);
+  if (novo===0) delete estado[code]; else estado[code]=novo;
+  salvar(); render();
+}
+
+// ── Busca e filtros ──
+document.getElementById("busca").addEventListener("input", e=>{
+  buscaTxt = e.target.value.trim().toLowerCase();
+  if (buscaTxt) TIMES.forEach(t=>{ if(t.nome.toLowerCase().includes(buscaTxt)) abertos.add(t.cod); });
+  render();
+});
+document.querySelectorAll(".filtro").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filtro").forEach(x=>x.classList.remove("ativo"));
+  b.classList.add("ativo");
+  filtro = b.dataset.f;
+  if (filtro!=="todas") TIMES.forEach(t=>abertos.add(t.cod));
+  render();
+}));
+
+// ── Exportação ──
+function gerarLista(tipo){
+  const linhas = [];
+  let total = 0;
+  TIMES.forEach(t=>{
+    const itens = [];
+    for(let i=1;i<=t.n;i++){
+      const q = qtd(`${t.cod}-${i}`);
+      if (tipo==="falta" && q===0){ itens.push(String(i)); total++; }
+      if (tipo==="rep" && q>1){ itens.push(q>2?`${i} (x${q-1})`:String(i)); total += q-1; }
+    }
+    if (itens.length) linhas.push(`${t.cod}: ${itens.join(", ")}`);
+  });
+  const titulo = tipo==="falta" ? `FALTAM (${total} figurinhas)` : `REPETIDAS (${total} sobras)`;
+  return { texto: `⚽ Álbum Copa 2026 — ${titulo}\n\n${linhas.join("\n") || "Nenhuma!"}`, total };
+}
+
+const modalBg = document.getElementById("modalBg");
+const modalTexto = document.getElementById("modalTexto");
+function abrirModal(tipo){
+  const {texto} = gerarLista(tipo);
+  document.getElementById("modalTitulo").textContent = tipo==="falta" ? "Figurinhas que faltam" : "Figurinhas repetidas";
+  modalTexto.value = texto;
+  modalBg.classList.add("aberto");
+}
+document.getElementById("btnFalta").addEventListener("click",()=>abrirModal("falta"));
+document.getElementById("btnRep").addEventListener("click",()=>abrirModal("rep"));
+document.getElementById("btnFechar").addEventListener("click",()=>modalBg.classList.remove("aberto"));
+modalBg.addEventListener("click",e=>{ if(e.target===modalBg) modalBg.classList.remove("aberto"); });
+
+document.getElementById("btnCopiar").addEventListener("click", async ()=>{
+  try{ await navigator.clipboard.writeText(modalTexto.value); toast("Copiado! ✓"); }
+  catch(e){
+    modalTexto.focus(); modalTexto.select();
+    try{ document.execCommand("copy"); toast("Copiado! ✓"); }
+    catch(e2){ toast("Selecione o texto e copie manualmente"); }
+  }
+});
+document.getElementById("btnZap").addEventListener("click",()=>{
+  window.open("https://wa.me/?text="+encodeURIComponent(modalTexto.value),"_blank");
+});
+
+// ── Reset ──
+document.getElementById("btnReset").addEventListener("click",()=>{
+  if (confirm("Zerar todas as marcações? Isso não tem volta.")){
+    estado = {}; salvar(); render(); toast("Álbum zerado");
+  }
+});
+
+// ── Toast ──
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+// ── Início ──
+(async ()=>{
+  estado = await carregar() || {};
+  render();
+})();
+</script>
+</body>
+</html>
