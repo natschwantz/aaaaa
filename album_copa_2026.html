@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Álbum Copa 2026 — Minhas Figurinhas</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Copa 2026">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -587,7 +594,7 @@ document.getElementById("btnComparar").addEventListener("click",()=>{
   });
   let resumo = `Você <b>recebe ${nRec}</b> e <b>dá ${nDou}</b>.`;
   if (rec13) resumo += ` <span class="destaque">${rec13} foto${rec13>1?"s":""} de time (nº 13)</span> na jogada!`;
-  if (recFwc) resumo += ` +${recFwc} especial${recFwc>1?"is":""} FWC.`;
+  if (recFwc) resumo += ` +${recFwc} ${recFwc>1?"especiais":"especial"} FWC.`;
   if (!nRec && !nDou) resumo = "Nenhuma troca possível dessa vez 😢";
   compResumo.innerHTML = resumo;
   compResumo.style.display = "block";
@@ -606,6 +613,9 @@ document.getElementById("btnCompCopiar").addEventListener("click", async ()=>{
 });
 
 // ── Início ──
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+}
 (async ()=>{
   estado = await carregar() || {};
   render();
